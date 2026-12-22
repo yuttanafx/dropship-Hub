@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ศูนย์กลางดรอปชิป</title>
+<meta name="claude:search" content="แอปจัดการร้านดรอปชิปบน Lazada ดีไซน์มือถือ มีหน้าภาพรวมกำไรพร้อมแถบแยกต้นทุน ค่าธรรมเนียม ค่าแอด กำไร และการ์ดสินค้า ออเดอร์ โพส แอด ซัพพลายเออร์ พร้อมขั้นตอนเชื่อม Lazada Open Platform">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f3efe8;--card:#fffdf9;--ink:#1b2a2f;--mute:#68777b;--line:#e6dfd3;--teal:#0b6e6e;--tealbg:#dcefec;--coral:#e4572e;--gold:#c9962b;--sky:#7fa9b5;--bad:#b42318;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a1c;--card:#172325;--ink:#e9efee;--mute:#92a3a6;--line:#25363a;--teal:#4fc1b8;--tealbg:#173a3a;--coral:#ff8a65;--gold:#e3b04f;--sky:#5d8794;--bad:#ff7b72;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a1c;--card:#172325;--ink:#e9efee;--mute:#92a3a6;--line:#25363a;--teal:#4fc1b8;--tealbg:#173a3a;--coral:#ff8a65;--gold:#e3b04f;--sky:#5d8794;--bad:#ff7b72;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai","Noto Sans Thai","Sarabun",system-ui,sans-serif;line-height:1.5;padding-bottom:84px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.top{padding:22px 0 8px}
+.brand{font-size:.85rem;color:var(--mute)}
+h1{font-size:1.5rem;margin:2px 0 0;font-weight:700;letter-spacing:-.01em}
+.hero{background:var(--teal);color:#fff;border-radius:18px;padding:20px 18px 18px;margin:12px 0 16px}
+:root[data-theme="dark"] .hero,.dk .hero{color:#06201f}
+.hero .lb{font-size:.85rem;opacity:.85}
+.hero .num{font-size:2.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;margin:2px 0 14px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.22)}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.8rem}
+.leg span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+h2{font-size:1.05rem;margin:22px 0 10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat .k{font-size:.8rem;color:var(--mute)}.stat .v{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.task{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--coral);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:.92rem}
+.task.ok{border-left-color:var(--teal)}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin:14px 0}
+.seg button{flex:1;border:0;background:transparent;color:var(--mute);padding:8px;border-radius:10px;font:inherit;font-size:.9rem;cursor:pointer}
+.seg button[aria-current=true]{background:var(--card);color:var(--ink);font-weight:500}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fd{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--mute)}
+.fd.full{grid-column:1/-1}
+.fd input,.fd select{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pill{font-size:.78rem;background:var(--tealbg);color:var(--teal);border-radius:20px;padding:2px 10px;font-weight:500}
+.pill.low{background:#fbe3dc;color:var(--bad)}
+.del{border:0;background:none;color:var(--mute);font:inherit;font-size:.82rem;cursor:pointer;padding:4px}
+.add{width:100%;padding:13px;border:1.5px dashed var(--teal);background:transparent;color:var(--teal);border-radius:14px;font:inherit;font-weight:500;cursor:pointer}
+.empty{text-align:center;color:var(--mute);padding:26px 10px;font-size:.92rem}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.steps{counter-reset:s;padding:0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;font-size:.92rem}
+.steps li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--tealbg);color:var(--teal);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.note{color:var(--mute);font-size:.85rem}
+.status{display:inline-block;background:#fbe3dc;color:var(--bad);border-radius:20px;padding:3px 12px;font-size:.82rem;font-weight:500}
+.tab{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tab div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tab button{border:0;background:none;color:var(--mute);font:inherit;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;cursor:pointer}
+.tab button[aria-current=true]{color:var(--teal);font-weight:700}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero{color:var(--bg)}.mode{display:flex;gap:8px;margin-top:12px}.mode button{flex:1;padding:10px;border:1.5px solid var(--teal);background:transparent;color:var(--teal);border-radius:12px;font:inherit;font-weight:500;cursor:pointer}.mode button[aria-current=true]{background:var(--teal);color:var(--bg)}
+.fd textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem;resize:vertical}
+.media{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.thumb{width:calc(50% - 4px)}.thumb img,.thumb video{width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.24;animation:drift 26s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:70vmax;height:70vmax;background:var(--teal);top:-28vmax;left:-22vmax}
+.bg i:nth-child(2){width:55vmax;height:55vmax;background:var(--gold);bottom:-24vmax;right:-18vmax;animation-duration:32s;animation-delay:-8s}
+.bg i:nth-child(3){width:34vmax;height:34vmax;background:var(--coral);top:38%;left:55%;opacity:.14;animation-duration:38s;animation-delay:-15s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(9vmax,7vmax) scale(1.12)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bg i{opacity:.16}}
+@media (prefers-reduced-motion:reduce){.bg i{animation:none}}
+.top{position:relative}
+.topbtn{position:absolute;top:18px;right:0;padding:8px 14px;border:1.5px solid var(--teal);background:var(--card);color:var(--teal);border-radius:20px;font:inherit;font-size:.85rem;font-weight:500;cursor:pointer}
+.topbtn.on{background:var(--teal);color:var(--bg)}
+.lg{position:fixed;inset:0;z-index:20;background:rgba(10,20,22,.28);display:flex;align-items:flex-start;justify-content:center;padding:calc(72px + env(safe-area-inset-top,0px)) 16px 16px}
+.lgbox{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.lgbox h2{margin:0 0 4px}
+.lgbox .fd{margin-top:12px}
+.pri{width:100%;padding:12px;border:0;background:var(--teal);color:var(--bg);border-radius:12px;font:inherit;font-weight:700;cursor:pointer;margin-top:12px}
+.lgerr{color:var(--bad);font-size:.85rem;margin-top:8px;min-height:1.2em}
+.topact{position:absolute;top:18px;right:0;display:flex;gap:8px}
+.topact .topbtn{position:static}
+#theme{padding:8px 10px;display:grid;place-items:center}
+#theme svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top .brand{max-width:calc(100% - 160px)}
+:root[data-theme="dark"] .bg i{opacity:.16}
+.reset{margin-top:24px;background:none;border:0;color:var(--mute);font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+<div class="top"><div class="topact"><button class="topbtn" id="theme" aria-label="สลับโหมดแสงสว่าง/แสงมืด"></button><button class="topbtn" id="login">เข้าสู่ระบบ</button></div><div class="brand">ร้านดรอปชิป Lazada <span id="who"></span></div><h1 id="ttl">ภาพรวม</h1><div class="mode" id="mode"></div></div>
+<main id="main"></main>
+</div>
+<nav class="tab"><div id="nav"></div></nav>
+<script>
+(function(){
+var ST=["รอสั่งซัพ","สั่งแล้ว","ส่งแล้ว","สำเร็จ","คืน/ยกเลิก"],CH=["TikTok","Facebook","Instagram","Lazada Feed"];
+var E={
+products:{t:"สินค้า",f:[["name","ชื่อสินค้า","t",1],["sup","ซัพพลายเออร์","s:suppliers",1,"d"],["cost","ต้นทุน (บาท)","n",0,"d"],["price","ราคาขาย (บาท)","n"],["com","ค่าคอม %","n",0,"a"],["fee","ค่าธรรมเนียม %","n",0,"d"],["stock","สต็อก","n",0,"d"],["sku","SKU Lazada","t",1]],d:{fee:9,stock:10,com:8}},
+orders:{t:"ออเดอร์",f:[["pid","สินค้า","s:products",1],["qty","จำนวน","n"],["date","วันที่","d"],["st","สถานะ","o:"+ST.join("|"),1],["trk","เลขพัสดุ","t",1]],d:{qty:1,st:ST[0]}},
+suppliers:{t:"ซัพพลายเออร์",f:[["name","ชื่อ","t",1],["contact","ช่องทางติดต่อ","t"],["days","ส่งภายใน (วัน)","n"]],d:{days:2}},
+posts:{t:"คอนเทนต์",f:[["pid","สินค้า","s:products",1],["ch","ช่องทาง","o:"+CH.join("|")],["when","วันเวลาที่จะโพส","dt"],["st","สถานะ","o:ร่าง|ถ่ายคลิปแล้ว|ตั้งเวลาในแอปแล้ว|โพสแล้ว",1],["text","แคปชันโพส","ta",1],["media","ลิงก์หรือชื่อไฟล์คลิป/รูป","t",1]],d:{ch:CH[0],st:"ร่าง"}},
+ads:{t:"แอด",f:[["pid","สินค้า","s:products",1],["ch","ช่องทาง","o:Lazada Ads|"+CH.slice(0,3).join("|"),1],["budget","งบ/วัน","n"],["spend","ใช้ไปแล้ว","n"],["ord","ออเดอร์ที่ได้","n"]],d:{ch:"Lazada Ads"}}
+};
+var G=[["home","ภาพรวม",["home"],"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"],
+["products","สินค้า",["products"],"M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"],
+["orders","ออเดอร์",["orders"],"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"],
+["market","การตลาด",["posts","ads"],"M4 14v-4l12-5v14zM16 9a3 3 0 0 1 0 6M7 15l1 5"],
+["setup","ตั้งค่า",["suppliers","connect","ai"],"M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"]];
+var L={home:"ภาพรวม",products:"สินค้า",orders:"ออเดอร์",posts:"คอนเทนต์",ads:"แอด",suppliers:"ซัพพลายเออร์",connect:"เชื่อม Lazada",ai:"AI"};
+var S={products:[],orders:[],suppliers:[],posts:[],ads:[]},g="home",sub={},mode="dropship";
+try{var raw=localStorage.getItem("hub1");if(raw)S=JSON.parse(raw);if(S.mode)mode=S.mode}catch(e){}
+function save(){try{S.mode=mode;localStorage.setItem("hub1",JSON.stringify(S))}catch(e){}}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function fmtWhen(s){var d=new Date(s);return isNaN(d)?"":d.toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+function el(t,a,c){var e=document.createElement(t);for(var k in a||{})e[k]=a[k];(c||[]).forEach(function(x){e.append(x)});return e}
+function money(n){return Math.round(n).toLocaleString("th-TH")+" บาท"}
+var idb;function openDB(){return new Promise(function(res,rej){if(idb)return res(idb);var q=indexedDB.open("hubfiles",1);q.onupgradeneeded=function(){q.result.createObjectStore("f",{keyPath:"key"})};q.onsuccess=function(){idb=q.result;res(idb)};q.onerror=function(){rej(q.error)}})}
+function fx(m,fn){return openDB().then(function(d){return new Promise(function(res,rej){var t=d.transaction("f",m),r=fn(t.objectStore("f"));t.oncomplete=function(){res(r&&r.result)};t.onerror=function(){rej(t.error)}})})}
+function attach(card,r){
+var box=el("div",{className:"media"}),note=el("div",{className:"note",style:"margin-top:8px",textContent:"ไฟล์เก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ใช้ดูและจัดระเบียบก่อนโพส"});
+function add(x){var u=URL.createObjectURL(x.blob),v=x.type.indexOf("video")===0?el("video",{src:u,controls:true,playsInline:true,preload:"metadata"}):el("img",{src:u,alt:x.name}),d=el("button",{className:"del",textContent:"ลบ "+x.name.slice(0,18)}),w=el("div",{className:"thumb"},[v,d]);d.onclick=function(){fx("readwrite",function(s){return s.delete(x.key)}).then(function(){w.remove()}).catch(function(){})};box.append(w)}
+fx("readonly",function(s){return s.getAll()}).then(function(all){(all||[]).filter(function(x){return x.pid===r.id}).forEach(add)}).catch(function(){note.textContent="เบราว์เซอร์นี้เก็บไฟล์ไม่ได้"});
+var inp=el("input",{type:"file",accept:"image/*,video/*",multiple:true,style:"display:none"}),b=el("button",{className:"add",style:"margin-top:10px;padding:10px",textContent:"+ แนบรูป/คลิป"});
+b.onclick=function(){inp.click()};
+inp.onchange=function(){Array.prototype.forEach.call(inp.files,function(f){if(f.size>200*1024*1024){note.textContent="ไฟล์ "+f.name+" ใหญ่เกิน 200 MB";return}var x={key:uid(),pid:r.id,name:f.name,type:f.type||"",blob:f};fx("readwrite",function(s){return s.put(x)}).then(function(){add(x)}).catch(function(){note.textContent="เก็บไฟล์ไม่สำเร็จ (พื้นที่เต็มหรือเบราว์เซอร์ไม่รองรับ)"})});inp.value=""};
+card.append(box,b,inp,note)}
+function nameOf(l,id){var r=S[l].filter(function(x){return x.id===id})[0];return r?r.name:""}
+function field(f,r){
+var type=f[2],inp,w=el("label",{className:"fd"+(f[3]?" full":"")},[f[1]]);
+if(type[1]===":"&&(type[0]==="s"||type[0]==="o")){
+inp=el("select");
+if(type[0]==="s"){inp.append(el("option",{value:"",textContent:"เลือก"}));S[type.slice(2)].forEach(function(x){inp.append(el("option",{value:x.id,textContent:x.name||"(ไม่มีชื่อ)"}))})}
+else type.slice(2).split("|").forEach(function(o){inp.append(el("option",{value:o,textContent:o}))});
+inp.value=r[f[0]]||"";
+}else if(type==="ta"){inp=el("textarea",{rows:4,value:r[f[0]]||""})}else{inp=el("input",{type:type==="n"?"number":type==="d"?"date":type==="dt"?"datetime-local":"text",value:r[f[0]]==null?"":r[f[0]]});if(type==="n")inp.inputMode="decimal"}
+inp.onchange=function(){r[f[0]]=type==="n"?+inp.value:inp.value;save();if(f[0]==="name"||f[0]==="stock"||f[0]==="cost"||f[0]==="price"||f[0]==="when")draw()};
+w.append(inp);return w}
+function list(k){
+var m=document.getElementById("main"),c=E[k];
+if(k==="posts")m.append(el("div",{className:"note",style:"margin-bottom:12px",textContent:"วางแผนคอนเทนต์ที่นี่ แล้วไปตั้งเวลาโพสในแอปของแต่ละแพลตฟอร์ม (เช่น Meta Business Suite สำหรับ Facebook/Instagram, ตัวตั้งเวลาของ TikTok) จากนั้นกลับมาเปลี่ยนสถานะเป็น ตั้งเวลาในแอปแล้ว รายการเรียงตามวันเวลาให้อัตโนมัติ"}));
+if(!S[k].length)m.append(el("div",{className:"empty",textContent:"ยังไม่มี"+c.t+" กดปุ่มด้านล่างเพื่อเริ่ม"}));
+if(k==="posts")S[k].sort(function(a,b){return (a.when||"9")<(b.when||"9")?-1:1});
+S[k].forEach(function(r,i){
+var card=el("div",{className:"rec"}),h=el("div",{className:"rh"});
+var tag="";
+if(k==="products"){tag=mode==="affiliate"?"ลิงก์ Affiliate":(r.stock||0)<5?"สต็อกเหลือ "+(r.stock||0):"พร้อมขาย"}
+if(k==="orders")tag=r.st||"";
+if(k==="posts")tag="คอนเทนต์ "+(i+1)+(r.when?" · "+fmtWhen(r.when):"");
+var pill=el("span",{className:"pill"+(k==="products"&&mode==="dropship"&&(r.stock||0)<5?" low":""),textContent:tag||c.t});
+var d=el("button",{className:"del",textContent:"ลบ"});
+d.onclick=function(){if(k==="posts"){openDB().then(function(db){var s=db.transaction("f","readwrite").objectStore("f");s.getAll().onsuccess=function(e){e.target.result.forEach(function(x){if(x.pid===r.id)s.delete(x.key)})}}).catch(function(){})}S[k]=S[k].filter(function(x){return x!==r});save();draw()};
+h.append(pill,d);card.append(h);
+var fs=el("div",{className:"fields"});c.f.forEach(function(f){if(f[4]&&f[4]!==mode[0])return;fs.append(field(f,r))});card.append(fs);
+if(k==="products"&&r.price){var pr=mode==="affiliate"?r.price*(r.com||0)/100:r.price-r.cost-r.price*(r.fee||0)/100;card.append(el("div",{className:"note",style:"margin-top:10px",textContent:(mode==="affiliate"?"ค่าคอมประมาณ ":"กำไรประมาณ ")+money(pr)+" ต่อชิ้น ("+Math.round(pr/r.price*100)+"%)"}))}
+if(k==="posts")attach(card,r);
+if(k==="posts"){var cp=el("button",{className:"del",textContent:"คัดลอกแคปชัน",style:"margin-top:8px"});cp.onclick=function(){try{navigator.clipboard.writeText(r.text||"");cp.textContent="คัดลอกแล้ว"}catch(e){cp.textContent="คัดลอกไม่ได้ ให้กดค้างที่ช่องแคปชัน"}};card.append(cp)}
+m.append(card)});
+var a=el("button",{className:"add",textContent:"+ เพิ่ม"+c.t});
+a.onclick=function(){S[k].push(Object.assign({id:uid()},c.d));save();draw()};
+m.append(a)}
+function home(){
+var m=document.getElementById("main"),rev=0,cost=0,fees=0,pend=[],cnt=0;
+S.orders.forEach(function(o){
+var p=S.products.filter(function(x){return x.id===o.pid})[0];if(!p||o.st===ST[4])return;
+var q=o.qty||0;cnt+=q;if(mode==="affiliate"){rev+=q*p.price*(p.com||0)/100}else{rev+=q*p.price;cost+=q*p.cost;fees+=q*p.price*(p.fee||0)/100}});
+S.orders.forEach(function(o){if(o.st===ST[0])pend.push(o)});
+var ads=S.ads.reduce(function(a,x){return a+(x.spend||0)},0),net=rev-cost-fees-ads;
+var hero=el("div",{className:"hero"},[el("div",{className:"lb",textContent:"กำไรสุทธิ"}),el("div",{className:"num",textContent:money(net)})]);
+var tot=Math.max(rev,cost+fees+ads,1),bar=el("div",{className:"bar"});
+[["ต้นทุนสินค้า",cost,"#ffffff66"],["ค่าธรรมเนียม",fees,"#ffd9a0"],["ค่าแอด",ads,"#ff9d7a"],["กำไร",Math.max(net,0),"#ffffff"]].forEach(function(x){bar.append(el("i",{style:"width:"+(x[1]/tot*100)+"%;background:"+x[2]}))});
+var leg=el("div",{className:"leg"});
+[["ต้นทุน","#ffffff99"],["ค่าธรรมเนียม","#ffd9a0"],["ค่าแอด","#ff9d7a"],["กำไร","#ffffff"]].forEach(function(x){leg.append(el("span",{style:"--c:"+x[1],textContent:x[0]}))});
+hero.append(bar,leg);m.append(hero);
+var st=el("div",{className:"stats"});
+[[mode==="affiliate"?"ค่าคอมที่ได้":"ยอดขาย",money(rev)],["ออเดอร์ (ชิ้น)",cnt],["ต้นทุนสินค้า",money(cost)],["ค่าแอด",money(ads)]].forEach(function(x){st.append(el("div",{className:"stat"},[el("div",{className:"k",textContent:x[0]}),el("div",{className:"v",textContent:x[1]})]))});
+m.append(st);
+m.append(el("h2",{textContent:"ต้องทำตอนนี้"}));var n=0;
+function task(t){n++;m.append(el("div",{className:"task",textContent:t}))}
+if(mode==="dropship")pend.forEach(function(o){task("สั่งของจากซัพพลายเออร์: "+(nameOf("products",o.pid)||"ไม่ระบุสินค้า")+" x"+(o.qty||0))});
+if(mode==="dropship")S.products.forEach(function(p){if((p.stock||0)<5)task("สต็อกต่ำ: "+(p.name||"ไม่มีชื่อ")+" เหลือ "+(p.stock||0))});
+if(mode==="dropship")S.products.forEach(function(p){var pr=p.price-p.cost-p.price*(p.fee||0)/100;if(p.price&&pr<40)task("กำไรบาง: "+(p.name||"ไม่มีชื่อ")+" ได้ประมาณ "+money(pr)+" ต่อชิ้น")});
+S.posts.forEach(function(p){if(p.st==="ร่าง"||p.st==="ถ่ายคลิปแล้ว")task("คอนเทนต์ยังไม่ได้ตั้งเวลา: "+(nameOf("products",p.pid)||"ไม่ระบุสินค้า")+" ("+p.st+")")});
+if(!n)m.append(el("div",{className:"task ok",textContent:S.products.length?"ไม่มีงานค้าง":"เริ่มจากเพิ่มซัพพลายเออร์ แล้วเพิ่มสินค้า (เมนูตั้งค่า และสินค้า)"}));
+if(!S.products.length){var demo=el("button",{className:"add",style:"margin-top:14px",textContent:"โหลดข้อมูลสาธิตให้ดู"});demo.onclick=function(){var sid=uid(),a=uid(),b=uid(),c=uid();S.suppliers=[{id:sid,name:"ซัพพลายเออร์ตัวอย่าง",contact:"LINE: @example",days:2}];S.products=[{id:a,name:"ที่ตัดเล็บแมวมีไฟ LED",sup:sid,cost:60,price:199,fee:9,stock:24,com:10,sku:"DEMO-001"},{id:b,name:"ขวดน้ำเก็บอุณหภูมิ 750 มล.",sup:sid,cost:140,price:349,fee:9,stock:3,com:8,sku:"DEMO-002"},{id:c,name:"แผ่นรองเมาส์ขนาดใหญ่",sup:sid,cost:75,price:149,fee:9,stock:15,com:12,sku:"DEMO-003"}];S.orders=[{id:uid(),pid:a,qty:12,date:"2026-12-15",st:ST[3]},{id:uid(),pid:b,qty:5,date:"2026-12-17",st:ST[1]},{id:uid(),pid:c,qty:8,date:"2026-12-18",st:ST[0]}];S.posts=[{id:uid(),pid:a,ch:CH[0],st:"โพสแล้ว",text:"แมวไม่ยอมให้ตัดเล็บ? ลองตัวนี้"}];S.ads=[{id:uid(),pid:a,ch:"Lazada Ads",budget:150,spend:420,ord:9}];save();draw()};m.append(demo)}
+var s=el("button",{className:"reset",textContent:"ล้างข้อมูลทั้งหมด"});
+s.onclick=function(){if(s.dataset.s==="1"){S={products:[],orders:[],suppliers:[],posts:[],ads:[]};save();draw()}else{s.dataset.s="1";s.textContent="กดอีกครั้งเพื่อยืนยันลบ"}};
+m.append(s)}
+function connect(){
+var m=document.getElementById("main");
+m.append(el("div",{className:"rec"},[el("span",{className:"status",textContent:"ยังไม่ได้เชื่อมต่อ Lazada"}),el("p",{className:"note",textContent:"ตอนนี้กรอกข้อมูลเองหรือคัดลอกจากรายงานใน Seller Center ไปก่อน เมื่อมีเซิร์ฟเวอร์หลังบ้านแล้วจะซิงก์อัตโนมัติ"})]));
+m.append(el("h2",{textContent:"ขั้นตอนเชื่อมต่อ"}));
+var ol=el("ol",{className:"steps"});
+["สมัครนักพัฒนาที่ open.lazada.com แล้วสร้างแอป รับ App Key และ App Secret",
+"ขอสิทธิ์ API: สินค้า ออเดอร์ และการจัดส่ง",
+"ให้ร้านกดอนุญาตแอป (OAuth) แล้วเก็บ access token",
+"ทำเซิร์ฟเวอร์หลังบ้านเก็บ App Secret และเรียก API แทนหน้าเว็บ",
+"ตั้งงานซิงก์: ดึงออเดอร์ อัปเดตสต็อกและราคา ส่งเลขพัสดุกลับ Lazada"].forEach(function(x){ol.append(el("li",{textContent:x}))});
+m.append(ol)}
+var cfg={url:"",pw:""};try{cfg.url=localStorage.getItem("hubUrl")||""}catch(e){}
+function api(path,o){o=o||{};return fetch(cfg.url.replace(/\/$/,"")+path,{method:o.method||"GET",headers:{"content-type":"application/json","x-api-key":cfg.pw},body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"error");return j})})}
+function ai(){
+var m=document.getElementById("main"),msg=el("div",{className:"note",style:"margin-top:10px"}),st=el("div",{className:"note",style:"margin-top:10px"});
+function say(t){msg.textContent=t}
+function fail(e){say("ต่อไม่ได้: "+(e.message||e)+" (หน้าตัวอย่างบน claude.ai เรียกเซิร์ฟเวอร์ภายนอกไม่ได้ จะใช้งานได้เมื่อติดตั้งบนเซิร์ฟเวอร์ของคุณ)")}
+var u=el("input",{type:"url",placeholder:"https://your-server.example.com",value:cfg.url}),p=el("input",{type:"password",placeholder:"APP_API_KEY",value:cfg.pw,autocomplete:"off"});
+function sync(){cfg.url=u.value.trim();cfg.pw=p.value;try{localStorage.setItem("hubUrl",cfg.url)}catch(e){}}
+var chk=el("button",{className:"add",style:"margin-top:12px",textContent:"ตรวจสอบการเชื่อมต่อ"});
+function check(){sync();return api("/api/integrations/status").then(function(s){function t(v){return v?"ตั้งแล้ว":"ยังไม่ตั้ง"}st.textContent="Claude: "+t(s.claude)+" | Gemini: "+t(s.gemini)+" | GPT: "+t(s.openai)+(s.defaultProvider?" | ตัวหลัก: "+s.defaultProvider:"");say("เชื่อมต่อสำเร็จ")}).catch(fail)}
+chk.onclick=check;
+m.append(el("div",{className:"rec"},[el("div",{className:"fields"},[el("label",{className:"fd full"},["ที่อยู่หลังบ้าน (https)",u]),el("label",{className:"fd full"},["รหัสผ่านหลังบ้าน",p])]),chk,st]));
+m.append(el("h2",{textContent:"คีย์ AI"}));
+[["claude","Claude (Anthropic)"],["gemini","Gemini (Google)"],["openai","GPT (OpenAI)"]].forEach(function(x){
+var i=el("input",{type:"password",placeholder:"วางคีย์ที่นี่",autocomplete:"off"}),b=el("button",{className:"add",style:"margin-top:10px;padding:10px",textContent:"บันทึกไปที่หลังบ้าน"});
+b.onclick=function(){sync();if(!i.value.trim()){say("ยังไม่ได้ใส่คีย์");return}api("/api/settings/keys",{method:"POST",body:{provider:x[0],key:i.value.trim()}}).then(function(){i.value="";say("บันทึกคีย์ "+x[1]+" แล้ว");check()}).catch(fail)};
+m.append(el("div",{className:"rec"},[el("label",{className:"fd"},[x[1],i]),b]))});
+var sel=el("select");[["claude","Claude"],["gemini","Gemini"],["openai","GPT"]].forEach(function(x){sel.append(el("option",{value:x[0],textContent:x[1]}))});
+var sb=el("button",{className:"add",style:"margin-top:10px;padding:10px",textContent:"ใช้ตัวนี้เป็นตัวหลัก"});
+sb.onclick=function(){sync();api("/api/settings/provider",{method:"POST",body:{provider:sel.value}}).then(function(){say("ตั้งตัวหลักแล้ว");check()}).catch(fail)};
+m.append(el("div",{className:"rec"},[el("label",{className:"fd"},["AI ตัวหลักสำหรับเขียนคอนเทนต์",sel]),sb]));
+m.append(msg);
+m.append(el("div",{className:"note",style:"margin-top:12px",textContent:"คีย์ไม่ถูกเก็บในเบราว์เซอร์ ส่งไปเก็บที่หลังบ้านของคุณเท่านั้น ใช้ที่อยู่ https เท่านั้น และไม่ควรใส่คีย์บนเครื่องสาธารณะ"}))}
+var auth=false;
+function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode("hub:"+t)).then(function(h){return Array.prototype.map.call(new Uint8Array(h),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")})}
+function setAuth(v){auth=v;var b=document.getElementById("login");b.textContent=v?"ออกจากระบบ":"เข้าสู่ระบบ";b.className="topbtn"+(v?" on":"");document.getElementById("who").textContent=v?"(เข้าสู่ระบบแล้ว)":"(ดูอย่างเดียว)"}
+function openLogin(){
+if(document.getElementById("lg"))return;
+var ov=el("div",{id:"lg",className:"lg"}),box=el("div",{className:"lgbox"}),err=el("div",{className:"lgerr"});
+box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-labelledby","lgt");
+var u=el("input",{type:"url",placeholder:"https://your-server.example.com (ถ้ามี)",value:cfg.url}),p=el("input",{type:"password",placeholder:"รหัสผ่าน",autocomplete:"off"});
+var go=el("button",{className:"pri",textContent:"เข้าสู่ระบบ"}),cl=el("button",{className:"del",textContent:"ปิด",style:"width:100%;margin-top:6px"});
+function close(){ov.remove()}
+function done(){setAuth(true);close()}
+function submit(){
+var url=u.value.trim(),pw=p.value;err.textContent="";
+if(!pw){err.textContent="กรอกรหัสผ่านก่อน";return}
+if(url){cfg.url=url;cfg.pw=pw;try{localStorage.setItem("hubUrl",url)}catch(e){}
+api("/api/integrations/status").then(done).catch(function(e){cfg.pw="";err.textContent="เข้าไม่ได้: "+(e.message||e)})}
+else{var h="";try{h=localStorage.getItem("hubPw")||""}catch(e){}
+sha(pw).then(function(x){if(!h){if(pw.length<6){err.textContent="ตั้งรหัสผ่านอย่างน้อย 6 ตัวอักษร";return}try{localStorage.setItem("hubPw",x)}catch(e){}done()}else if(h===x)done();else err.textContent="รหัสผ่านไม่ถูกต้อง"}).catch(function(){err.textContent="เบราว์เซอร์นี้ไม่รองรับการตรวจรหัสผ่าน"})}}
+go.onclick=submit;cl.onclick=close;
+ov.onclick=function(e){if(e.target===ov)close()};
+ov.onkeydown=function(e){if(e.key==="Escape")close();if(e.key==="Enter")submit()};
+box.append(el("h2",{id:"lgt",textContent:"เข้าสู่ระบบ"}),el("div",{className:"note",textContent:"ล็อกอินก่อนถึงจะกรอกหรือแก้ข้อมูลได้ หน้าจอข้างหลังยังเหมือนเดิม"}),el("label",{className:"fd"},["ที่อยู่หลังบ้าน (ใส่ถ้ามี)",u]),el("label",{className:"fd"},["รหัสผ่าน",p]),err,go,cl,el("div",{className:"note",style:"margin-top:10px",textContent:"ใส่ที่อยู่หลังบ้าน = ตรวจรหัสกับเซิร์ฟเวอร์ ไม่ใส่ = ใช้รหัสในเครื่องนี้ (ครั้งแรกคือการตั้งรหัสใหม่) รหัสในเครื่องล็อกแค่หน้าจอ ไม่ใช่ความปลอดภัยจริง"}));
+ov.append(box);document.body.append(ov);p.focus()}
+var GOK=".tab,.seg,.mode,.topbtn,#lg";
+function gated(t){return !auth&&t.closest&&t.closest("button,input,select,textarea,label")&&!t.closest(GOK)}
+document.addEventListener("click",function(e){if(gated(e.target)){e.preventDefault();e.stopPropagation();openLogin()}},true);
+document.addEventListener("pointerdown",function(e){if(gated(e.target))e.preventDefault()},true);
+document.addEventListener("focusin",function(e){if(gated(e.target)){e.target.blur();openLogin()}},true);
+function draw(){
+var cur=G.filter(function(x){return x[0]===g})[0],k=sub[g]||cur[2][0];
+document.getElementById("ttl").textContent=g==="market"||g==="setup"?cur[1]:L[k];
+var mb=document.getElementById("mode");mb.innerHTML="";[["dropship","ดรอปชิป"],["affiliate","Affiliate"]].forEach(function(x){var b=el("button",{textContent:x[1]});b.setAttribute("aria-current",x[0]===mode);b.onclick=function(){mode=x[0];save();draw()};mb.append(b)});
+var n=document.getElementById("nav");n.innerHTML="";
+G.forEach(function(x){var b=el("button",{});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+x[3]+'"/></svg>'+x[1];b.setAttribute("aria-current",x[0]===g);b.onclick=function(){g=x[0];draw();window.scrollTo(0,0)};n.append(b)});
+var m=document.getElementById("main");m.innerHTML="";
+if(cur[2].length>1){var seg=el("div",{className:"seg"});cur[2].forEach(function(s){var b=el("button",{textContent:L[s]});b.setAttribute("aria-current",s===k);b.onclick=function(){sub[g]=s;draw()};seg.append(b)});m.append(seg)}
+if(k==="home")home();else if(k==="connect")connect();else if(k==="ai")ai();else list(k)}
+draw();setAuth(false);
+var SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+var theme="";try{theme=localStorage.getItem("hubTheme")||""}catch(e){}
+if(theme!=="dark"&&theme!=="light")theme=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+function applyTheme(t){theme=t;document.documentElement.setAttribute("data-theme",t);var b=document.getElementById("theme");b.innerHTML=t==="dark"?MOON:SUN;b.title=t==="dark"?"กำลังใช้แสงมืด กดเปลี่ยนเป็นแสงสว่าง":"กำลังใช้แสงสว่าง กดเปลี่ยนเป็นแสงมืด";b.setAttribute("aria-pressed",t==="dark");try{localStorage.setItem("hubTheme",t)}catch(e){}}
+applyTheme(theme);
+document.getElementById("theme").onclick=function(){applyTheme(theme==="dark"?"light":"dark")};
+document.getElementById("login").onclick=function(){if(auth){setAuth(false);cfg.pw=""}else openLogin()};
+})();
+</script>
+</body>
+</html>

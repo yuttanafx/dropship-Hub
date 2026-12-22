@@ -1,0 +1,9 @@
+{
+  "name": "dropship-hub-backend",
+  "version": "0.1.0-alpha",
+  "type": "module",
+  "private": true,
+  "scripts": { "start": "node --env-file=.env server.js" },
+  "dependencies": { "express": "4.21.2" },
+  "engines": { "node": ">=20.6" }
+}
