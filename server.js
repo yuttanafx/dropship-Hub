@@ -25,6 +25,10 @@ app.use((req, res, next) => {
 
 // ---------- serve the web app (public/index.html) from the same server ----------
 app.use(express.static("public"));
+// Vercel ignores express.static, so send the page explicitly (before the password check)
+app.get(["/", "/index.html"], (_req, res) => {
+  res.type("html").send(fs.readFileSync(new URL("./public/index.html", import.meta.url), "utf8"));
+});
 
 // ---------- simple auth: set APP_API_KEY in .env, send it as x-api-key ----------
 app.use((req, res, next) => {
