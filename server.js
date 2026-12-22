@@ -5,7 +5,7 @@ import fs from "node:fs";
 
 const PORT = process.env.PORT || 3000;
 const DB_FILE = "./db.json";
-const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
+const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-6";
 const MODES = ["dropship", "affiliate"];
 
 const app = express();
@@ -29,17 +29,45 @@ app.use(express.static("public"));
 // ---------- simple auth: set APP_API_KEY in .env, send it as x-api-key ----------
 app.use((req, res, next) => {
   const key = process.env.APP_API_KEY;
-  if (!key || req.path === "/api/health") return next();
+  if (req.path === "/api/health") return next();
+  if (!key) {
+    if (process.env.VERCEL) return res.status(503).json({ error: "set APP_API_KEY in Vercel Environment Variables, then redeploy" });
+    return next();
+  }
   if (req.get("x-api-key") !== key) return res.status(401).json({ error: "unauthorized" });
   next();
 });
 
-// ---------- tiny JSON "database" ----------
-function load() {
-  try { return JSON.parse(fs.readFileSync(DB_FILE, "utf8")); }
-  catch { return { products: [] }; }
+// ---------- storage: Upstash Redis if configured (required on Vercel), else local JSON files ----------
+const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+async function redis(command) {
+  const r = await fetch(REDIS_URL, {
+    method: "POST",
+    headers: { authorization: `Bearer ${REDIS_TOKEN}`, "content-type": "application/json" },
+    body: JSON.stringify(command),
+  });
+  const d = await r.json();
+  if (!r.ok || d.error) throw new Error("storage error: " + (d.error || r.status));
+  return d.result;
 }
-function save(db) { fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2)); }
+async function readStore(name, file, empty) {
+  if (REDIS_URL && REDIS_TOKEN) {
+    const v = await redis(["GET", "hub:" + name]);
+    return v ? JSON.parse(v) : empty;
+  }
+  try { return JSON.parse(fs.readFileSync(file, "utf8")); }
+  catch { return empty; }
+}
+async function writeStore(name, file, value) {
+  if (REDIS_URL && REDIS_TOKEN) return redis(["SET", "hub:" + name, JSON.stringify(value)]);
+  if (process.env.VERCEL) throw new Error("no storage: connect Upstash Redis to this Vercel project, then redeploy");
+  fs.writeFileSync(file, JSON.stringify(value, null, 2), { mode: 0o600 });
+}
+const load = () => readStore("db", DB_FILE, { products: [] });
+const save = (db) => writeStore("db", DB_FILE, db);
+// pass errors from async routes to the error handler
+const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 // ---------- Claude API (key stays on the server) ----------
@@ -69,23 +97,20 @@ function parseJson(text) {
 // ---------- AI keys: saved from the web app (keys.json) or from .env ----------
 const KEYS_FILE = "./keys.json";
 const ENVKEY = { claude: "ANTHROPIC_API_KEY", gemini: "GEMINI_API_KEY", openai: "OPENAI_API_KEY" };
-function loadKeys() {
-  try { return JSON.parse(fs.readFileSync(KEYS_FILE, "utf8")); }
-  catch { return { keys: {}, provider: null }; }
-}
-function saveKeys(s) { fs.writeFileSync(KEYS_FILE, JSON.stringify(s), { mode: 0o600 }); }
-const getKey = (p) => loadKeys().keys[p] || process.env[ENVKEY[p]] || "";
-function pickProvider() {
-  const s = loadKeys();
-  if (s.provider && getKey(s.provider)) return s.provider;
-  return Object.keys(ENVKEY).find((p) => getKey(p)) || null;
+const loadKeys = () => readStore("keys", KEYS_FILE, { keys: {}, provider: null });
+const saveKeys = (s) => writeStore("keys", KEYS_FILE, s);
+const getKey = (s, p) => s.keys[p] || process.env[ENVKEY[p]] || "";
+function pickProvider(s) {
+  if (s.provider && getKey(s, s.provider)) return s.provider;
+  return Object.keys(ENVKEY).find((p) => getKey(s, p)) || null;
 }
 
 // Model names change often: set GEMINI_MODEL / OPENAI_MODEL / CLAUDE_MODEL in .env to current ones.
 async function ask(system, user, provider) {
-  const p = provider || pickProvider();
-  if (!p || !getKey(p)) throw new Error("no AI key set: add one in Settings > AI");
-  const key = getKey(p);
+  const s = await loadKeys();
+  const p = provider || pickProvider(s);
+  if (!p || !getKey(s, p)) throw new Error("no AI key set: add one in Settings > AI");
+  const key = getKey(s, p);
   if (p === "claude") return askClaude(system, user, key);
   if (p === "gemini") {
     const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
@@ -193,51 +218,58 @@ app.post("/api/content", needMode, async (req, res) => {
 });
 
 // Saved products (shared by both modes)
-app.get("/api/products", (_req, res) => res.json(load().products));
-app.post("/api/products", needMode, (req, res) => {
-  const db = load();
+app.get("/api/products", wrap(async (_req, res) => res.json((await load()).products)));
+app.post("/api/products", needMode, wrap(async (req, res) => {
+  const db = await load();
   const p = { id: uid(), createdAt: new Date().toISOString(), ...req.body };
-  db.products.push(p); save(db);
+  db.products.push(p); await save(db);
   res.status(201).json(p);
-});
-app.delete("/api/products/:id", (req, res) => {
-  const db = load();
+}));
+app.delete("/api/products/:id", wrap(async (req, res) => {
+  const db = await load();
   db.products = db.products.filter((p) => p.id !== req.params.id);
-  save(db); res.json({ ok: true });
-});
+  await save(db); res.json({ ok: true });
+}));
 
 // ---------- settings: save AI keys from the web app ----------
 // Needs APP_API_KEY set, otherwise anyone could overwrite your keys. Keys are never sent back.
-app.post("/api/settings/keys", (req, res) => {
+app.post("/api/settings/keys", wrap(async (req, res) => {
   if (!process.env.APP_API_KEY) return res.status(403).json({ error: "set APP_API_KEY in .env first" });
   const { provider, key } = req.body;
   if (!ENVKEY[provider] || typeof key !== "string" || key.trim().length < 10) return res.status(400).json({ error: "invalid provider or key" });
-  const s = loadKeys();
+  const s = await loadKeys();
   s.keys[provider] = key.trim();
   if (!s.provider) s.provider = provider;
-  saveKeys(s);
+  await saveKeys(s);
   res.json({ ok: true });
-});
-app.delete("/api/settings/keys/:provider", (req, res) => {
-  const s = loadKeys();
+}));
+app.delete("/api/settings/keys/:provider", wrap(async (req, res) => {
+  const s = await loadKeys();
   delete s.keys[req.params.provider];
   if (s.provider === req.params.provider) s.provider = null;
-  saveKeys(s);
+  await saveKeys(s);
   res.json({ ok: true });
-});
-app.post("/api/settings/provider", (req, res) => {
+}));
+app.post("/api/settings/provider", wrap(async (req, res) => {
   if (!ENVKEY[req.body.provider]) return res.status(400).json({ error: "invalid provider" });
-  const s = loadKeys(); s.provider = req.body.provider; saveKeys(s);
+  const s = await loadKeys(); s.provider = req.body.provider; await saveKeys(s);
   res.json({ ok: true });
-});
+}));
 
 // ---------- integrations: placeholders until you have API access ----------
-app.get("/api/integrations/status", (_req, res) => res.json({
-  claude: !!getKey("claude"), gemini: !!getKey("gemini"), openai: !!getKey("openai"), defaultProvider: pickProvider(),
-  lazada: !!(process.env.LAZADA_APP_KEY && process.env.LAZADA_APP_SECRET),
-  facebook: !!process.env.META_APP_ID,
+app.get("/api/integrations/status", wrap(async (_req, res) => {
+  const s = await loadKeys();
+  res.json({
+    claude: !!getKey(s, "claude"), gemini: !!getKey(s, "gemini"), openai: !!getKey(s, "openai"), defaultProvider: pickProvider(s),
+    lazada: !!(process.env.LAZADA_APP_KEY && process.env.LAZADA_APP_SECRET),
+    facebook: !!process.env.META_APP_ID,
+  });
 }));
 app.all(["/api/lazada/*", "/api/facebook/*"], (_req, res) =>
   res.status(501).json({ error: "not implemented in alpha: needs Lazada Open Platform / Meta app approval first" }));
 
-app.listen(PORT, () => console.log(`Hub backend (alpha) on http://localhost:${PORT}`));
+app.use((err, _req, res, _next) => res.status(err.status || 500).json({ error: err.message }));
+
+// Vercel imports the app; anywhere else we listen on a port
+export default app;
+if (!process.env.VERCEL) app.listen(PORT, () => console.log(`Hub backend (alpha) on http://localhost:${PORT}`));

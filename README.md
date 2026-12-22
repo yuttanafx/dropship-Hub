@@ -51,3 +51,9 @@ git push -u origin main
 - ตั้งค่า Environment Variables แทนไฟล์ .env: APP_API_KEY (ตั้งรหัสยาว ๆ) และคีย์ AI ถ้าต้องการ
 - ใช้ https เสมอ
 - บริการที่ไฟล์หายเมื่อรีสตาร์ต (เช่น แพ็กเกจฟรีของ Render) ต้องต่อดิสก์ถาวรหรือย้ายไปฐานข้อมูล ไม่งั้น db.json และ keys.json จะหาย
+
+## ติดตั้งบน Vercel
+1. push โค้ดขึ้น GitHub แล้วใน Vercel กด Add New > Project > Import repo นี้ (ไม่ต้องตั้ง Build Command)
+2. ในโปรเจกต์ไปที่ Storage / Marketplace เพิ่ม Upstash Redis แล้ว Connect กับโปรเจกต์
+3. Settings > Environment Variables ใส่ APP_API_KEY (รหัสยาว ๆ) และ ANTHROPIC_API_KEY
+4. Redeploy แล้วเปิด https://<โปรเจกต์>.vercel.app/api/health
