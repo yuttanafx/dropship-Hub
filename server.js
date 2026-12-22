@@ -271,13 +271,54 @@ app.post("/api/settings/lazada", wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// ---------- CJdropshipping: API key saved from the web app, token cached server-side ----------
+const CJ_FILE = "./cj.json";
+const CJ_BASE = process.env.CJ_BASE_URL || "https://developers.cjdropshipping.com/api2.0/v1";
+const loadCj = () => readStore("cj", CJ_FILE, {});
+const saveCj = (v) => writeStore("cj", CJ_FILE, v);
+async function cjToken(cj) {
+  const r = await fetch(CJ_BASE + "/authentication/getAccessToken", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ apiKey: cj.apiKey }),
+  });
+  const d = await r.json();
+  if (!d?.data?.accessToken) throw new Error("CJ: " + (d?.message || "cannot get access token"));
+  await saveCj({ apiKey: cj.apiKey, token: d.data.accessToken });
+  return d.data.accessToken;
+}
+app.post("/api/settings/cj", wrap(async (req, res) => {
+  if (!process.env.APP_API_KEY) return res.status(403).json({ error: "set APP_API_KEY first" });
+  const apiKey = String(req.body.apiKey || "").trim();
+  if (!apiKey) return res.status(400).json({ error: "apiKey required" });
+  await saveCj({ apiKey });
+  res.json({ ok: true });
+}));
+app.get("/api/cj/products", wrap(async (req, res) => {
+  const cj = await loadCj();
+  if (!cj.apiKey) return res.status(400).json({ error: "save your CJ API key first" });
+  const q = new URLSearchParams({ page: "1", size: "20" });
+  if (req.query.q) q.set("keyWord", String(req.query.q).slice(0, 200));
+  if (req.query.country) q.set("countryCode", String(req.query.country).slice(0, 2));
+  const search = async (token) => (await fetch(`${CJ_BASE}/product/listV2?${q}`, { headers: { "CJ-Access-Token": token } })).json();
+  let d = await search(cj.token || (await cjToken(cj)));
+  if (d.code === 1600001) d = await search(await cjToken(cj)); // token expired
+  if (d.code !== 200) throw new Error("CJ: " + (d.message || "search failed"));
+  const list = (d.data?.content || []).flatMap((c) => c.productList || []);
+  res.json(list.map((p) => ({
+    id: p.id, name: p.nameEn, sku: p.sku, image: p.bigImage,
+    priceUsd: p.nowPrice || p.sellPrice, stock: p.warehouseInventoryNum,
+  })));
+}));
+
 // ---------- integrations: placeholders until you have API access ----------
 app.get("/api/integrations/status", wrap(async (_req, res) => {
-  const s = await loadKeys(), lz = await loadLazada();
+  const s = await loadKeys(), lz = await loadLazada(), cj = await loadCj();
   res.json({
     claude: !!getKey(s, "claude"), gemini: !!getKey(s, "gemini"), openai: !!getKey(s, "openai"), defaultProvider: pickProvider(s),
     lazada: !!((lz.appKey && lz.appSecret) || (process.env.LAZADA_APP_KEY && process.env.LAZADA_APP_SECRET)),
     facebook: !!process.env.META_APP_ID,
+    cj: !!cj.apiKey,
   });
 }));
 app.all(["/api/lazada/*", "/api/facebook/*"], (_req, res) =>
