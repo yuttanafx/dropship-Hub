@@ -260,12 +260,23 @@ app.post("/api/settings/provider", wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// Lazada App Key / Secret saved from the web app. The secret is never sent back.
+const LAZADA_FILE = "./lazada.json";
+const loadLazada = () => readStore("lazada", LAZADA_FILE, {});
+app.post("/api/settings/lazada", wrap(async (req, res) => {
+  if (!process.env.APP_API_KEY) return res.status(403).json({ error: "set APP_API_KEY first" });
+  const appKey = String(req.body.appKey || "").trim(), appSecret = String(req.body.appSecret || "").trim();
+  if (!appKey || !appSecret) return res.status(400).json({ error: "appKey and appSecret required" });
+  await writeStore("lazada", LAZADA_FILE, { appKey, appSecret });
+  res.json({ ok: true });
+}));
+
 // ---------- integrations: placeholders until you have API access ----------
 app.get("/api/integrations/status", wrap(async (_req, res) => {
-  const s = await loadKeys();
+  const s = await loadKeys(), lz = await loadLazada();
   res.json({
     claude: !!getKey(s, "claude"), gemini: !!getKey(s, "gemini"), openai: !!getKey(s, "openai"), defaultProvider: pickProvider(s),
-    lazada: !!(process.env.LAZADA_APP_KEY && process.env.LAZADA_APP_SECRET),
+    lazada: !!((lz.appKey && lz.appSecret) || (process.env.LAZADA_APP_KEY && process.env.LAZADA_APP_SECRET)),
     facebook: !!process.env.META_APP_ID,
   });
 }));
