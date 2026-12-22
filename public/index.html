@@ -204,6 +204,32 @@ if(!cfg.pw){lm.textContent="กดเข้าสู่ระบบก่อน"
 if(!k.value.trim()||!sc.value.trim()){lm.textContent="กรอกให้ครบทั้งสองช่อง";return}
 api("/api/settings/lazada",{method:"POST",body:{appKey:k.value,appSecret:sc.value}}).then(function(){k.value="";sc.value="";lm.textContent="บันทึกแล้ว (ยังไม่ได้ดึงข้อมูลจาก Lazada)"}).catch(function(e){lm.textContent="บันทึกไม่ได้: "+(e.message||e)})};
 m.append(el("h2",{textContent:"คีย์ Lazada"}),el("div",{className:"rec"},[el("label",{className:"fd"},["App Key",k]),el("label",{className:"fd"},["App Secret",sc]),sv,lm]));
+var ck=el("input",{type:"password",placeholder:"CJ API Key",autocomplete:"new-password"}),cm=el("div",{className:"note",style:"margin-top:10px"}),cs=el("button",{className:"add",style:"margin-top:10px;padding:10px",textContent:"บันทึกคีย์ CJ"});
+var cq=el("input",{type:"text",placeholder:"คำค้นภาษาอังกฤษ เช่น phone holder"}),cc=el("select"),cb=el("button",{className:"add",style:"margin-top:10px;padding:10px",textContent:"ค้นหาสินค้า CJ"}),out=el("div");
+[["TH","เฉพาะมีสต็อกโกดังไทย"],["","ทุกโกดัง"]].forEach(function(x){cc.append(el("option",{value:x[0],textContent:x[1]}))});
+function cerr(e){cm.textContent="ไม่สำเร็จ: "+(e.message||e)}
+cs.onclick=function(){
+if(!cfg.pw){cm.textContent="กดเข้าสู่ระบบก่อน";return}
+if(!ck.value.trim()){cm.textContent="ยังไม่ได้ใส่คีย์";return}
+api("/api/settings/cj",{method:"POST",body:{apiKey:ck.value}}).then(function(){ck.value="";cm.textContent="บันทึกคีย์ CJ แล้ว"}).catch(cerr)};
+cb.onclick=function(){
+if(!cfg.pw){cm.textContent="กดเข้าสู่ระบบก่อน";return}
+cm.textContent="กำลังค้นหา...";out.textContent="";
+api("/api/cj/products?q="+encodeURIComponent(cq.value.trim())+"&country="+cc.value).then(function(list){
+cm.textContent=list.length?"พบ "+list.length+" รายการ":"ไม่พบสินค้า ลองเปลี่ยนคำค้นหรือเลือกทุกโกดัง";
+list.forEach(function(p){
+var pick=el("button",{className:"add",style:"margin-top:8px;padding:10px",textContent:S.products.some(function(x){return x.cjId===p.id})?"เลือกแล้ว":"เลือกสินค้านี้"});
+pick.onclick=function(){
+if(S.products.some(function(x){return x.cjId===p.id})){cm.textContent="สินค้านี้อยู่ในรายการแล้ว";return}
+var rate=Number(fx.value),usd=parseFloat(p.priceUsd);
+if(!(rate>0)){cm.textContent="ใส่อัตราแลกเปลี่ยนก่อน (บาทต่อ 1 ดอลลาร์)";fx.focus();return}
+var sp=S.suppliers.filter(function(x){return x.name==="CJdropshipping"})[0];
+if(!sp){sp={id:uid(),name:"CJdropshipping",contact:"cjdropshipping.com",days:7};S.suppliers.push(sp)}
+S.products.push({id:uid(),cjId:p.id,cjSku:p.sku,name:p.name,sup:sp.id,cost:isNaN(usd)?0:Math.round(usd*rate*100)/100,price:0,fee:9,com:8,stock:Number(p.stock)||0});
+save();pick.textContent="เลือกแล้ว";cm.textContent="เพิ่มแล้ว ไปที่แท็บสินค้าเพื่อใส่ราคาขาย"};
+out.append(el("div",{className:"rec"},[el("img",{src:p.image,alt:"",style:"width:96px;height:96px;object-fit:cover"}),el("div",{textContent:p.name}),el("div",{className:"note",textContent:"SKU "+p.sku+" | $"+p.priceUsd+" | สต็อก "+(p.stock==null?"ไม่ระบุ":p.stock)}),pick]))})}).catch(cerr)};
+var fx=el("input",{type:"number",placeholder:"บาทต่อ 1 ดอลลาร์",min:"0",step:"0.01"});
+m.append(el("h2",{textContent:"CJdropshipping"}),el("div",{className:"rec"},[el("label",{className:"fd"},["API Key",ck]),cs,el("label",{className:"fd"},["ค้นหาสินค้า",cq]),el("label",{className:"fd"},["โกดัง",cc]),el("label",{className:"fd"},["อัตราแลกเปลี่ยน (ใช้ตอนกดเลือก)",fx]),cb,cm]),out);
 if(cfg.pw)api("/api/integrations/status").then(function(s){if(s.lazada&&!lm.textContent)lm.textContent="มีคีย์ Lazada บันทึกไว้แล้ว"}).catch(function(){})}
 var cfg={url:"",pw:""};try{cfg.url=localStorage.getItem("hubUrl")||""}catch(e){}
 function api(path,o){o=o||{};return fetch(cfg.url.replace(/\/$/,"")+path,{method:o.method||"GET",headers:{"content-type":"application/json","x-api-key":cfg.pw},body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"error");return j})})}
