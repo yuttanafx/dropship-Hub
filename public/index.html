@@ -197,7 +197,14 @@ var ol=el("ol",{className:"steps"});
 "ให้ร้านกดอนุญาตแอป (OAuth) แล้วเก็บ access token",
 "ทำเซิร์ฟเวอร์หลังบ้านเก็บ App Secret และเรียก API แทนหน้าเว็บ",
 "ตั้งงานซิงก์: ดึงออเดอร์ อัปเดตสต็อกและราคา ส่งเลขพัสดุกลับ Lazada"].forEach(function(x){ol.append(el("li",{textContent:x}))});
-m.append(ol)}
+m.append(ol);
+var k=el("input",{type:"text",placeholder:"App Key",autocomplete:"off"}),sc=el("input",{type:"password",placeholder:"App Secret",autocomplete:"new-password"}),lm=el("div",{className:"note",style:"margin-top:10px"}),sv=el("button",{className:"add",style:"margin-top:10px;padding:10px",textContent:"บันทึกคีย์ Lazada"});
+sv.onclick=function(){
+if(!cfg.pw){lm.textContent="กดเข้าสู่ระบบก่อน";return}
+if(!k.value.trim()||!sc.value.trim()){lm.textContent="กรอกให้ครบทั้งสองช่อง";return}
+api("/api/settings/lazada",{method:"POST",body:{appKey:k.value,appSecret:sc.value}}).then(function(){k.value="";sc.value="";lm.textContent="บันทึกแล้ว (ยังไม่ได้ดึงข้อมูลจาก Lazada)"}).catch(function(e){lm.textContent="บันทึกไม่ได้: "+(e.message||e)})};
+m.append(el("h2",{textContent:"คีย์ Lazada"}),el("div",{className:"rec"},[el("label",{className:"fd"},["App Key",k]),el("label",{className:"fd"},["App Secret",sc]),sv,lm]));
+if(cfg.pw)api("/api/integrations/status").then(function(s){if(s.lazada&&!lm.textContent)lm.textContent="มีคีย์ Lazada บันทึกไว้แล้ว"}).catch(function(){})}
 var cfg={url:"",pw:""};try{cfg.url=localStorage.getItem("hubUrl")||""}catch(e){}
 function api(path,o){o=o||{};return fetch(cfg.url.replace(/\/$/,"")+path,{method:o.method||"GET",headers:{"content-type":"application/json","x-api-key":cfg.pw},body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"error");return j})})}
 function ai(){
