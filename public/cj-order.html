@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สั่งซื้อ CJ</title>
+<style>
+:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:16px;line-height:1.5}
+label{display:block;margin-top:10px}input,select,button{width:100%;box-sizing:border-box;padding:10px;font:inherit}
+button{margin-top:10px;cursor:pointer}.box{border:1px solid #8886;border-radius:8px;padding:10px;margin-top:8px}
+</style></head><body>
+<a href="/">← กลับหน้าหลัก</a>
+<h1>สั่งซื้อ CJ</h1>
+<label>รหัสผ่านหลังบ้าน<input id="pw" type="password" autocomplete="off"></label>
+<button id="load">โหลดออเดอร์</button>
+<h2>ออเดอร์ใหม่</h2>
+<label>สินค้า (ที่เลือกจาก CJ)<select id="product"></select></label>
+<label>ตัวเลือกสินค้า<select id="vid"></select></label>
+<label>จำนวน<input id="qty" type="number" min="1" max="50" value="1"></label>
+<label>ส่งจาก<select id="from"><option value="TH">โกดังไทย</option><option value="CN">โกดังจีน</option></select></label>
+<label>ชื่อผู้รับ<input id="name"></label>
+<label>เบอร์โทร<input id="phone" type="tel"></label>
+<label>ที่อยู่<input id="address"></label>
+<label>อำเภอ/เขต<input id="city"></label>
+<label>จังหวัด<input id="province"></label>
+<label>รหัสไปรษณีย์<input id="zip" inputmode="numeric"></label>
+<button id="freight">ดูค่าส่ง</button>
+<label>ขนส่ง<select id="logistic"></select></label>
+<button id="order">สร้างออเดอร์ (ยังไม่ตัดเงิน)</button>
+<p id="msg" role="status"></p>
+<h2>ออเดอร์ที่สร้างแล้ว</h2>
+<div id="list"></div>
+<script>
+var $=function(i){return document.getElementById(i)},products=[],busy=false,ref=newRef();
+function newRef(){return "HUB-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,6)}
+try{products=(JSON.parse(localStorage.getItem("hub1"))||{}).products.filter(function(p){return p.cjId})}catch(e){products=[]}
+function say(t){$("msg").textContent=t}
+function fail(e){say("ไม่สำเร็จ: "+(e.message||e))}
+function api(path,body){return fetch(path,{method:body?"POST":"GET",headers:{"content-type":"application/json","x-api-key":$("pw").value},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"error");return j})})}
+function opt(v,t){var o=document.createElement("option");o.value=v;o.textContent=t;return o}
+function product(){return products.filter(function(p){return p.cjId===$("product").value})[0]}
+function clearFreight(){$("logistic").textContent=""}
+$("product").append(opt("",products.length?"เลือกสินค้า":"ยังไม่มีสินค้าจาก CJ (เลือกจากหน้าหลักก่อน)"));
+products.forEach(function(p){$("product").append(opt(p.cjId,p.name))});
+$("product").onchange=function(){$("vid").textContent="";clearFreight();if(!product())return;say("กำลังโหลดตัวเลือก...");
+api("/api/cj/variants?pid="+encodeURIComponent(product().cjId)).then(function(l){l.forEach(function(v){$("vid").append(opt(v.vid,v.name+" ($"+v.priceUsd+")"))});say("")}).catch(fail)};
+["vid","qty","from","zip"].forEach(function(i){$(i).addEventListener("change",clearFreight)});
+$("freight").onclick=function(){clearFreight();say("กำลังคำนวณ...");
+api("/api/cj/freight",{vid:$("vid").value,qty:$("qty").value,from:$("from").value,zip:$("zip").value}).then(function(l){
+l.forEach(function(x){$("logistic").append(opt(x.logisticName,x.logisticName+" | $"+x.logisticPrice+" | "+x.logisticAging+" วัน"))});
+say(l.length?"เลือกขนส่งแล้วกดสร้างออเดอร์":"ไม่มีขนส่งจากโกดังนี้ ลองเปลี่ยนโกดัง")}).catch(fail)};
+$("order").onclick=function(){
+if(busy)return;
+if(!$("logistic").value){say("กดดูค่าส่งและเลือกขนส่งก่อน");return}
+var b={orderNumber:ref,productName:product().name,logisticName:$("logistic").value};
+["vid","qty","from","name","phone","address","city","province","zip"].forEach(function(i){b[i]=$(i).value});
+if(!confirm("สร้างออเดอร์ "+b.productName+" x"+b.qty+" ส่งให้ "+b.name+" ?"))return;
+busy=true;say("กำลังสร้างออเดอร์...");
+api("/api/cj/orders",b).then(function(){ref=newRef();clearFreight();say("สร้างแล้ว ไปตรวจและจ่ายเงินในเว็บ CJ");load()}).catch(fail).then(function(){busy=false})};
+function load(){api("/api/cj/orders").then(function(l){$("list").textContent=l.length?"":"ยังไม่มี";
+l.forEach(function(o){var d=document.createElement("div"),t=document.createElement("div"),b=document.createElement("button");d.className="box";
+t.textContent=o.product+" | "+o.orderNumber+" | "+o.createdAt.slice(0,10);b.textContent="เช็กสถานะ / เลขพัสดุ";
+b.onclick=function(){api("/api/cj/orders/"+encodeURIComponent(o.orderId)).then(function(s){t.textContent=o.product+" | สถานะ: "+(s.status||"ไม่ระบุ")+" | พัสดุ: "+(s.tracking||"ยังไม่มี")}).catch(fail)};
+d.append(t,b);$("list").append(d)})}).catch(fail)}
+$("load").onclick=load;
+</script></body></html>
