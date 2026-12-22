@@ -311,6 +311,63 @@ app.get("/api/cj/products", wrap(async (req, res) => {
   })));
 }));
 
+// ---------- CJ orders: created UNPAID (payType 3). You review and pay on the CJ website. ----------
+const CJ_ORDERS_FILE = "./cj-orders.json";
+const loadCjOrders = () => readStore("cjorders", CJ_ORDERS_FILE, []);
+async function cjCall(path, body) {
+  const cj = await loadCj();
+  if (!cj.apiKey) throw new Error("save your CJ API key first");
+  const send = async (token) => (await fetch(CJ_BASE + path, {
+    method: body ? "POST" : "GET",
+    headers: { "CJ-Access-Token": token, "content-type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  })).json();
+  let d = await send(cj.token || (await cjToken(cj)));
+  if (d.code === 1600001) d = await send(await cjToken(cj));
+  if (d.code !== 200) throw new Error("CJ: " + (d.message || "request failed"));
+  return d.data;
+}
+const str = (v, max) => String(v ?? "").trim().slice(0, max);
+const qtyOf = (v) => (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 50 ? Number(v) : 0);
+app.get("/api/cj/variants", wrap(async (req, res) => {
+  const d = await cjCall("/product/query?" + new URLSearchParams({ pid: str(req.query.pid, 200) }));
+  res.json((d?.variants || []).map((v) => ({ vid: v.vid, name: v.variantKey || v.variantNameEn || v.variantSku, priceUsd: v.variantSellPrice })));
+}));
+app.post("/api/cj/freight", wrap(async (req, res) => {
+  const quantity = qtyOf(req.body.qty), vid = str(req.body.vid, 200);
+  if (!vid || !quantity) return res.status(400).json({ error: "vid and qty (1-50) required" });
+  const d = await cjCall("/logistic/freightCalculate", {
+    startCountryCode: str(req.body.from, 2) || "CN", endCountryCode: "TH", zip: str(req.body.zip, 20),
+    products: [{ quantity, vid }],
+  });
+  res.json(d || []);
+}));
+app.post("/api/cj/orders", wrap(async (req, res) => {
+  const b = req.body, quantity = qtyOf(b.qty);
+  const order = {
+    orderNumber: str(b.orderNumber, 50),
+    shippingCountryCode: "TH", shippingCountry: "Thailand",
+    shippingCustomerName: str(b.name, 50), shippingPhone: str(b.phone, 20),
+    shippingAddress: str(b.address, 500), shippingCity: str(b.city, 50),
+    shippingProvince: str(b.province, 50), shippingZip: str(b.zip, 20),
+    logisticName: str(b.logisticName, 50), fromCountryCode: str(b.from, 2),
+    payType: 3, // create only, never charge from here
+    products: [{ vid: str(b.vid, 50), quantity }],
+  };
+  const need = ["orderNumber", "shippingCustomerName", "shippingPhone", "shippingAddress", "shippingCity", "shippingProvince", "shippingZip", "logisticName", "fromCountryCode"];
+  if (need.some((k) => !order[k]) || !order.products[0].vid || !quantity) return res.status(400).json({ error: "please fill in every field" });
+  const list = await loadCjOrders(); // also fails early when there is no storage
+  const d = await cjCall("/shopping/order/createOrderV2", order);
+  const rec = { orderNumber: order.orderNumber, orderId: d?.orderId || "", product: str(b.productName, 200), createdAt: new Date().toISOString() };
+  await writeStore("cjorders", CJ_ORDERS_FILE, [rec, ...list.filter((o) => o.orderNumber !== rec.orderNumber)].slice(0, 500));
+  res.status(201).json(rec);
+}));
+app.get("/api/cj/orders", wrap(async (_req, res) => res.json(await loadCjOrders())));
+app.get("/api/cj/orders/:id", wrap(async (req, res) => {
+  const d = await cjCall("/shopping/order/getOrderDetail?" + new URLSearchParams({ orderId: str(req.params.id, 200) }));
+  res.json({ status: d?.orderStatus || "", tracking: d?.trackNumber || "", carrier: d?.logisticName || "" });
+}));
+
 // ---------- integrations: placeholders until you have API access ----------
 app.get("/api/integrations/status", wrap(async (_req, res) => {
   const s = await loadKeys(), lz = await loadLazada(), cj = await loadCj();
